@@ -1,0 +1,44 @@
+groups:
+  - name: spring-boot-alerts
+    rules:
+      # P99 latency > 2s trong 5 phút liên tục
+      - alert: HighLatency
+        expr: histogram_quantile(0.99, rate(http_server_requests_seconds_bucket{application="springboot-logging-demo"}[5m])) > 2
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High P99 latency detected"
+          description: "P99 latency is {{ $value }}s (threshold: 2s)"
+
+      # Error rate > 5%
+      - alert: HighErrorRate
+        expr: |
+          rate(http_server_requests_seconds_count{application="springboot-logging-demo",status=~"5.."}[5m])
+          / rate(http_server_requests_seconds_count{application="springboot-logging-demo"}[5m]) * 100 > 5
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "High error rate detected"
+          description: "Error rate is {{ $value }}% (threshold: 5%)"
+
+      # Application down
+      - alert: AppDown
+        expr: up{job="spring-boot-app"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Spring Boot application is down"
+
+      # JVM heap memory > 80%
+      - alert: HighMemoryUsage
+        expr: |
+          jvm_memory_used_bytes{application="springboot-logging-demo",area="heap"}
+          / jvm_memory_max_bytes{application="springboot-logging-demo",area="heap"} * 100 > 80
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High JVM heap memory usage: {{ $value }}%"

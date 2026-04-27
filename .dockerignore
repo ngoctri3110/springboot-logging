@@ -1,0 +1,14 @@
+target/
+*.iml
+.idea/
+.vscode/
+*.log
+logs/
+docker-compose.yml
+logstash/
+kibana/
+grafana/
+scripts/
+.git/
+.gitignore
+README.md

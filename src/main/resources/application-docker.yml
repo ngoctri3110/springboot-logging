@@ -1,0 +1,19 @@
+# Docker profile overrides — activated via SPRING_PROFILES_ACTIVE=docker
+spring:
+  application:
+    name: springboot-logging
+
+# Zipkin tracing endpoint (docker service name)
+management:
+  zipkin:
+    tracing:
+      endpoint: http://zipkin:9411/api/v2/spans
+  tracing:
+    sampling:
+      probability: 1.0
+
+logging:
+  level:
+    root: INFO
+    com.example.logging: DEBUG
+  config: classpath:logback-spring.xml
